@@ -21,8 +21,9 @@ export async function middleware(request: NextRequest) {
     }
 
     const origin = process.env.APP_ORIGIN!;
+    const internalOrigin = process.env.INTERNAL_APP_ORIGIN || origin;
 
-    const refresh = await fetch(`${origin}/api/auth/refresh`, {
+    const refresh = await fetch(`${internalOrigin}/api/auth/refresh`, {
       method: "POST",
       headers: {
         Cookie: request.headers.get("cookie") ?? "",
@@ -33,7 +34,7 @@ export async function middleware(request: NextRequest) {
     });
 
     if (refresh.status === 401) {
-      const response = NextResponse.redirect(new URL("/login", request.url));
+      const response = NextResponse.redirect(new URL("/login", origin || request.url));
 
       clearSession(response);
       return response;

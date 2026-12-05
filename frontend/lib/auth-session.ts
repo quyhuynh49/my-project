@@ -72,7 +72,9 @@ async function setSession(
 
   response.cookies.set(COOKIE_NAME, encrypted, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure:
+      process.env.NODE_ENV === "production" &&
+      process.env.SESSION_COOKIE_SECURE !== "false",
     sameSite: "lax",
     path: "/",
     maxAge: Math.max(0, expiresAt - now),
@@ -82,7 +84,9 @@ async function setSession(
 function clearSession(response: NextResponse): void {
   response.cookies.set(COOKIE_NAME, "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure:
+      process.env.NODE_ENV === "production" &&
+      process.env.SESSION_COOKIE_SECURE !== "false",
     sameSite: "lax",
     path: "/",
     maxAge: 0,
